@@ -20,13 +20,13 @@ section = ['HTML', 'RSS']
 description = '记录学习、生活与仍在进行的尝试'
 subtitle = '人啊，幸福地活下去吧！'
 primaryColor = '#DF9193'
-favicon = '/img/avatar.svg'
+favicon = '/img/favicon.png'
 defaultCover = '/img/default-cover.png'
 math = false
 postIndent = false
 [params.author]
 name = 'Whikiss'
-avatar = '/img/avatar.svg'
+avatar = '/img/avatar.jpg'
 statusEmoji = '✍️'
 statusMessage = '记录学习与生活'
 [params.hero]
