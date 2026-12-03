@@ -10,13 +10,23 @@ for (const page of ['index.html','404.html','about/index.html','archives/index.h
 assert.equal(read('CNAME').trim(), 'blog.whikiss.cn');
 const search = JSON.parse(read('search/index.json'));
 assert.ok(Array.isArray(search) && search.length >= 5, 'Search index is incomplete');
+let articleRedirects = 0;
 for (const file of readdirSync('content/posts').filter(x => x.endsWith('.md'))) {
   const source = readFileSync(join('content/posts',file), 'utf8');
-  const slug = source.match(/^slug: (.+)$/m)[1].trim();
-  const alias = source.match(/^aliases:\r?\n  - (.+)$/m)[1].trim();
+  const slugMatch = source.match(/^slug: (.+)$/m);
+  assert.ok(slugMatch, `Missing slug: ${file}`);
+  const slug = slugMatch[1].trim().replace(/^["']|["']$/g, '');
+  const hidden = /^_build:\s*\r?\n[ \t]+list:\s*never/m.test(source);
   assert.ok(read(`posts/${slug}/index.html`).includes(`https://blog.whikiss.cn/posts/${slug}/`), `Missing canonical: ${slug}`);
-  assert.ok(read(`${alias.slice(1)}index.html`).includes(`https://blog.whikiss.cn/posts/${slug}/`), `Broken redirect: ${alias}`);
-  assert.ok(search.some(item => JSON.stringify(item).includes(`/posts/${slug}/`)), `Missing from search: ${slug}`);
+  const aliasesBlock = source.match(/^aliases:\s*\r?\n((?:[ \t]+-[ \t]+.+\r?\n?)+)/m);
+  for (const match of (aliasesBlock?.[1] || '').matchAll(/^[ \t]+-[ \t]+(.+)$/gm)) {
+    const alias = match[1].trim();
+    assert.ok(read(`${alias.slice(1)}index.html`).includes(`https://blog.whikiss.cn/posts/${slug}/`), `Broken redirect: ${alias}`);
+    articleRedirects++;
+  }
+  if (!hidden) {
+    assert.ok(search.some(item => JSON.stringify(item).includes(`/posts/${slug}/`)), `Missing from search: ${slug}`);
+  }
 }
 let checked = 0;
 function walk(dir) {
@@ -39,4 +49,4 @@ function walk(dir) {
   }
 }
 walk(root);
-console.log(`PASS: pages, 5 article redirects, search index, CNAME and ${checked} local links.`);
+console.log(`PASS: pages, ${articleRedirects} article redirects, search index, CNAME and ${checked} local links.`);
